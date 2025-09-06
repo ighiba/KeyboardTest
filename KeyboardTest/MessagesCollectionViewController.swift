@@ -1,10 +1,3 @@
-//
-//  MessagesCollectionViewController.swift
-//  KeyboardTest
-//
-//  Created by Assistant on 28.08.2025.
-//
-
 import UIKit
 
 final class MessagesCollectionViewController: UICollectionViewController, UICollectionViewDelegateFlowLayout {
@@ -41,6 +34,22 @@ final class MessagesCollectionViewController: UICollectionViewController, UIColl
       navigationItem.largeTitleDisplayMode = .always
     }
     configureKeyboardDismiss()
+    // Attach input bar via inputAccessoryView (already returned in override)
+  }
+
+  override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+    super.viewWillTransition(to: size, with: coordinator)
+    inputBar.beginOrientationTransition()
+    coordinator.animate(alongsideTransition: { _ in
+      // Force system to re-query accessory intrinsic size during rotation
+      self.reloadInputViews()
+    }, completion: { _ in
+      self.inputBar.endOrientationTransition()
+      // Ensure final layout reflects new safe area
+      self.reloadInputViews()
+      self.view.setNeedsLayout()
+      self.view.layoutIfNeeded()
+    })
   }
 
   // MARK: UICollectionViewDataSource
